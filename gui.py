@@ -13,7 +13,8 @@ class ChipWidget(QFrame):
         self.volt = 0
         self.nonce_error = False
         
-        self.setFrameShape(QFrame.Box)
+        # Use simple box style
+        self.setFrameStyle(QFrame.Box | QFrame.Plain)
         self.setLineWidth(1)
         self.setFixedSize(50, 50) # Small square
 
@@ -29,7 +30,7 @@ class ChipWidget(QFrame):
 
         # Determine background color
         if self.nonce_error:
-            # Show error state (e.g., grey or specific pattern, user said "chip shows error")
+            # Dark grey for error
             bg_color = QColor(100, 100, 100) 
         else:
             bg_color = AvalonParser.get_color_for_temp(self.temp)
@@ -56,8 +57,6 @@ class ChipWidget(QFrame):
             painter.drawText(self.rect(), Qt.AlignCenter, "ERR")
         else:
             # Display Temp and Volt
-            # T: 36
-            # V: 292
             text = f"T:{self.temp}\nV:{self.volt}"
             painter.drawText(self.rect(), Qt.AlignCenter, text)
 
@@ -150,9 +149,12 @@ class MainWindow(QWidget):
         self.terminal = QTextEdit()
         self.terminal.setReadOnly(True)
         # Use a monospace font
-        font = QFont("Monospace")
-        font.setStyleHint(QFont.TypeWriter)
-        self.terminal.setFont(font)
+        try:
+             font = QFont("Monospace")
+             font.setStyleHint(QFont.TypeWriter)
+             self.terminal.setFont(font)
+        except:
+             pass
         
         self.sidebar_layout.addWidget(self.terminal)
 
@@ -224,6 +226,9 @@ class MainWindow(QWidget):
             n_str = nonces[i]
             
             is_error = False
+            # Check nonce error
+            # JSON nonce provided by user might be string or int.
+            # Handle user provided "0x0" strings or int 0
             if isinstance(n_str, str):
                 if n_str == "0x0" or n_str == "0":
                     is_error = True
